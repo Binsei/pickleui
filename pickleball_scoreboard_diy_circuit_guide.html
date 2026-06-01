@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pickleball Scoreboard & DIY Circuit Guide</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .digital-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 text-slate-950 p-2 rounded-xl font-black text-xl tracking-tighter shadow-lg shadow-emerald-500/20">
+                    PB
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Pickleball scoring Companion</h1>
+                    <p class="text-xs text-slate-400">Interactive Scorekeeper & DIY Hardware Guide</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
+                <button id="tab-scoreboard-btn" onclick="switchTab('scoreboard')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-emerald-500 text-slate-950 shadow-md">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    Digital Scoreboard
+                </button>
+                <button id="tab-circuit-btn" onclick="switchTab('circuit')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-100">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                    DIY Hardware Circuit
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 flex flex-col gap-6">
+
+        <!-- TAB 1: DIGITAL INTERACTIVE SCOREBOARD -->
+        <section id="tab-scoreboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Scoring Controllers and Digital Display -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- Match Configuration & Presets -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                    <h2 class="text-sm font-semibold text-slate-400 mb-3 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Match Settings
+                    </h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Game Mode</label>
+                            <select id="setting-mode" onchange="resetScoreboard()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                                <option value="doubles">Doubles (Standard)</option>
+                                <option value="singles">Singles</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Play To</label>
+                            <select id="setting-target" onchange="updateSettings()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                                <option value="11">11 Points</option>
+                                <option value="15">15 Points</option>
+                                <option value="21">21 Points</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Voice Call</label>
+                            <select id="setting-voice" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                                <option value="on">🔊 Enabled</option>
+                                <option value="off">🔇 Disabled</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="triggerResetConfirm()" class="w-full bg-red-950/40 text-red-400 border border-red-900/60 hover:bg-red-900/40 px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17.5"/></svg>
+                                Reset Match
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scoreboard LED Display Panel -->
+                <div class="bg-slate-950 border-4 border-slate-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between min-h-[250px]">
+                    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-500/5 via-transparent to-transparent pointer-events-none"></div>
+                    
+                    <!-- Top Info row -->
+                    <div class="flex justify-between items-center border-b border-slate-900 pb-3">
+                        <span id="display-mode-label" class="text-xs tracking-widest font-bold uppercase text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-md">DOUBLES MODE</span>
+                        <div class="flex gap-2 text-xs text-slate-400 font-medium">
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span> Server: <span id="display-server-name" class="text-slate-200 font-semibold">Player A1</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Main Numbers Display -->
+                    <div class="flex justify-around items-center py-6 text-center">
+                        <!-- Server Score -->
+                        <div class="flex flex-col items-center">
+                            <span class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">SERVER</span>
+                            <div id="score-serving" class="digital-font text-7xl sm:text-8xl font-bold text-emerald-400 tracking-tighter drop-shadow-[0_0_15px_rgba(52,211,153,0.3)]">00</div>
+                            <span id="score-serving-team" class="text-xs font-semibold text-slate-400 mt-1 max-w-[120px] truncate">Team A</span>
+                        </div>
+
+                        <!-- Separator -->
+                        <div class="digital-font text-5xl text-slate-700 select-none">-</div>
+
+                        <!-- Receiver Score -->
+                        <div class="flex flex-col items-center">
+                            <span class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">RECEIVER</span>
+                            <div id="score-receiving" class="digital-font text-7xl sm:text-8xl font-bold text-slate-300 tracking-tighter">00</div>
+                            <span id="score-receiving-team" class="text-xs font-semibold text-slate-400 mt-1 max-w-[120px] truncate">Team B</span>
+                        </div>
+
+                        <!-- Separator -->
+                        <div id="display-server-sep" class="digital-font text-5xl text-slate-700 select-none">-</div>
+
+                        <!-- Server Number -->
+                        <div id="display-server-num-container" class="flex flex-col items-center">
+                            <span class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">SERVER #</span>
+                            <div id="score-server-num" class="digital-font text-7xl sm:text-8xl font-bold text-amber-500 tracking-tighter drop-shadow-[0_0_15px_rgba(245,158,11,0.3)]">2</div>
+                            <span class="text-xs font-semibold text-slate-500 mt-1">&nbsp;</span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Status Bar -->
+                    <div class="border-t border-slate-900 pt-3 flex justify-between items-center text-xs">
+                        <div class="text-slate-500">Current Score Call: <strong id="score-call-string" class="text-slate-300 ml-1">0 - 0 - 2</strong></div>
+                        <button onclick="speakCurrentScore()" class="text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                            Announce Score
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input Action Triggers -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Point Serving Button -->
+                    <button onclick="registerPoint()" class="group relative bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 active:scale-[0.98] transition-all p-6 rounded-2xl flex flex-col items-center justify-center gap-2 text-center shadow-xl shadow-emerald-950/30 border border-emerald-500/30">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500/20 group-hover:bg-emerald-500/30 flex items-center justify-center text-emerald-200 mb-1 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        </div>
+                        <span class="text-white font-bold text-lg">Server Wins Rally</span>
+                        <p class="text-xs text-emerald-200/70 max-w-[180px]">Adds 1 point to serving team. Servers switch sides.</p>
+                    </button>
+
+                    <!-- Fault / Sideout Button -->
+                    <button onclick="registerFault()" class="group relative bg-gradient-to-br from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 active:scale-[0.98] transition-all p-6 rounded-2xl flex flex-col items-center justify-center gap-2 text-center shadow-xl border border-slate-700/60">
+                        <div class="w-12 h-12 rounded-full bg-amber-500/10 group-hover:bg-amber-500/20 flex items-center justify-center text-amber-500 mb-1 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </div>
+                        <span class="text-white font-bold text-lg">Server Fault</span>
+                        <p class="text-xs text-slate-400 max-w-[180px]">Advance to Server 2, or trigger Side Out to opponents.</p>
+                    </button>
+                </div>
+
+                <!-- Undo and Additional Match Actions -->
+                <div class="flex items-center justify-between bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <button onclick="undo()" class="flex items-center gap-2 px-4 py-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-sm font-semibold transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                        Undo Point
+                    </button>
+                    <span class="text-xs text-slate-500" id="match-duration-display">Game duration: 0:00</span>
+                    <button onclick="triggerQuickSetup()" class="text-xs text-emerald-500 hover:underline font-medium">Configure Player Names</button>
+                </div>
+
+            </div>
+
+            <!-- Visual Court / Positions Tracker -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- Match Setup & Name Editor Panel -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <h3 class="text-sm font-semibold text-slate-200 mb-4 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        Player Setup
+                    </h3>
+                    <div class="space-y-4">
+                        <!-- Team A Input Group -->
+                        <div class="space-y-2">
+                            <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Team A (Starting Left Team)</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] text-slate-500">Player 1 (Even/Right)</label>
+                                    <input type="text" id="p-a1-name" value="Player A1" oninput="updatePlayerNames()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div id="p-a2-container">
+                                    <label class="block text-[10px] text-slate-500">Player 2 (Odd/Left)</label>
+                                    <input type="text" id="p-a2-name" value="Player A2" oninput="updatePlayerNames()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Team B Input Group -->
+                        <div class="space-y-2">
+                            <span class="text-xs font-semibold text-sky-400 uppercase tracking-wider">Team B (Starting Right Team)</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] text-slate-500">Player 1 (Even/Left)</label>
+                                    <input type="text" id="p-b1-name" value="Player B1" oninput="updatePlayerNames()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div id="p-b2-container">
+                                    <label class="block text-[10px] text-slate-500">Player 2 (Odd/Right)</label>
+                                    <input type="text" id="p-b2-name" value="Player B2" oninput="updatePlayerNames()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Court Layout Map -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex-1 flex flex-col justify-between">
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-slate-200">Interactive Court Positions</h3>
+                            <span class="text-[10px] text-slate-400 flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Current Server Highlighted
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Shows positions on the court. Tap to toggle receiver highlight.</p>
+                    </div>
+
+                    <!-- Virtual Court Map (SVG-like Grid) -->
+                    <div class="relative bg-slate-950 rounded-xl p-4 border border-slate-800 flex-1 flex items-center justify-center min-h-[220px]">
+                        <!-- Court Dimensions Grid -->
+                        <div class="w-full max-w-sm aspect-[1.8/1] bg-emerald-950/20 border-2 border-emerald-500/80 rounded-sm relative grid grid-cols-5">
+                            
+                            <!-- Left Team Courts -->
+                            <div class="col-span-2 grid grid-rows-2 border-r-2 border-emerald-500/80">
+                                <!-- Team A - Left/Odd Court (Bottom Left visually depending on perspective) -->
+                                <div id="court-a2" class="border-b border-emerald-500/80 flex items-center justify-center p-2 text-center transition-all duration-300 relative">
+                                    <div class="flex flex-col items-center">
+                                        <span id="court-p-a2-name" class="text-xs font-semibold text-emerald-300">Player A2</span>
+                                        <span class="text-[9px] text-emerald-400/60 uppercase">Odd (Left)</span>
+                                    </div>
+                                    <span id="badge-a2" class="absolute -top-1 -left-1 hidden bg-orange-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded-md shadow">S</span>
+                                </div>
+                                <!-- Team A - Right/Even Court -->
+                                <div id="court-a1" class="flex items-center justify-center p-2 text-center transition-all duration-300 relative">
+                                    <div class="flex flex-col items-center">
+                                        <span id="court-p-a1-name" class="text-xs font-semibold text-emerald-300">Player A1</span>
+                                        <span class="text-[9px] text-emerald-400/60 uppercase">Even (Right)</span>
+                                    </div>
+                                    <span id="badge-a1" class="absolute -bottom-1 -left-1 hidden bg-orange-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded-md shadow">S</span>
+                                </div>
+                            </div>
+
+                            <!-- Non-Volley Zone (The Kitchen) -->
+                            <div class="col-span-1 bg-amber-500/10 border-r border-l border-emerald-500/80 flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-amber-500 uppercase tracking-widest -rotate-90">KITCHEN</span>
+                            </div>
+
+                            <!-- Right Team Courts -->
+                            <div class="col-span-2 grid grid-rows-2">
+                                <!-- Team B - Right/Even Court (Visually top right corner) -->
+                                <div id="court-b1" class="border-b border-emerald-500/80 flex items-center justify-center p-2 text-center transition-all duration-300 relative">
+                                    <div class="flex flex-col items-center">
+                                        <span id="court-p-b1-name" class="text-xs font-semibold text-sky-300">Player B1</span>
+                                        <span class="text-[9px] text-sky-400/60 uppercase font-medium">Even (Right)</span>
+                                    </div>
+                                    <span id="badge-b1" class="absolute -top-1 -right-1 hidden bg-orange-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded-md shadow">S</span>
+                                </div>
+                                <!-- Team B - Left/Odd Court -->
+                                <div id="court-b2" class="flex items-center justify-center p-2 text-center transition-all duration-300 relative">
+                                    <div class="flex flex-col items-center">
+                                        <span id="court-p-b2-name" class="text-xs font-semibold text-sky-300">Player B2</span>
+                                        <span class="text-[9px] text-sky-400/60 uppercase font-medium">Odd (Left)</span>
+                                    </div>
+                                    <span id="badge-b2" class="absolute -bottom-1 -right-1 hidden bg-orange-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded-md shadow">S</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Court Direction Info Legend -->
+                    <div class="mt-4 bg-slate-950 p-2.5 rounded-lg text-[11px] text-slate-400 flex flex-col gap-1 border border-slate-800">
+                        <div class="flex justify-between">
+                            <span>Serving side:</span>
+                            <span id="legend-serve-side" class="font-semibold text-slate-200">Right Service Court</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Receiving Target:</span>
+                            <span id="legend-rec-side" class="font-semibold text-amber-500">Left Service Court</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- TAB 2: DIY HARDWARE CIRCUIT GUIDE -->
+        <section id="tab-circuit" class="hidden flex flex-col gap-6">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Circuit Overview and Schematic Visualizer -->
+                <div class="lg:col-span-7 flex flex-col gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                        <h2 class="text-lg font-bold text-slate-100 mb-2 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            DIY Electronic Scoreboard Schematic
+                        </h2>
+                        <p class="text-sm text-slate-400 mb-6">
+                            This schematic shows you how to connect a standard **Arduino Nano**, a **16x2 I2C LCD Display**, a **piezo buzzer**, and **three arcade buttons** to construct a real-time physical scoreboard.
+                        </p>
+
+                        <!-- Circuit Diagram (SVG Vector Schematic) -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col items-center justify-center">
+                            <svg viewBox="0 0 800 480" class="w-full h-auto text-slate-300">
+                                <!-- Background grid -->
+                                <defs>
+                                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#grid)" rx="8" />
+
+                                <!-- Arduino Nano Module Block -->
+                                <g transform="translate(240, 150)">
+                                    <rect width="180" height="240" fill="#0f172a" stroke="#0284c7" stroke-width="3" rx="10"/>
+                                    <rect width="60" height="40" fill="#334155" x="60" y="-10" rx="4"/>
+                                    <text x="90" y="15" fill="#f8fafc" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">USB C / MINI</text>
+                                    <text x="90" y="60" fill="#38bdf8" font-size="18" font-weight="bold" text-anchor="middle">ARDUINO NANO</text>
+                                    
+                                    <!-- Pins (Left) -->
+                                    <circle cx="0" cy="90" r="4" fill="#64748b"/><text x="12" y="93" fill="#94a3b8" font-family="monospace" font-size="10">D2 (S1 WIN)</text>
+                                    <circle cx="0" cy="120" r="4" fill="#64748b"/><text x="12" y="123" fill="#94a3b8" font-family="monospace" font-size="10">D3 (FAULT)</text>
+                                    <circle cx="0" cy="150" r="4" fill="#64748b"/><text x="12" y="153" fill="#94a3b8" font-family="monospace" font-size="10">D4 (UNDO)</text>
+                                    <circle cx="0" cy="180" r="4" fill="#64748b"/><text x="12" y="183" fill="#94a3b8" font-family="monospace" font-size="10">D5 (BUZZER)</text>
+                                    
+                                    <!-- Pins (Right) -->
+                                    <circle cx="180" cy="90" r="4" fill="#64748b"/><text x="168" y="93" fill="#94a3b8" font-family="monospace" font-size="10" text-anchor="end">GND</text>
+                                    <circle cx="180" cy="120" r="4" fill="#64748b"/><text x="168" y="123" fill="#94a3b8" font-family="monospace" font-size="10" text-anchor="end">5V</text>
+                                    <circle cx="180" cy="150" r="4" fill="#64748b"/><text x="168" y="153" fill="#94a3b8" font-family="monospace" font-size="10" text-anchor="end">A4 (SDA)</text>
+                                    <circle cx="180" cy="180" r="4" fill="#64748b"/><text x="168" y="183" fill="#94a3b8" font-family="monospace" font-size="10" text-anchor="end">A5 (SCL)</text>
+                                </g>
+
+                                <!-- LCD I2C Display -->
+                                <g transform="translate(480, 40)">
+                                    <rect width="260" height="90" fill="#065f46" stroke="#10b981" stroke-width="3" rx="6"/>
+                                    <rect width="230" height="40" fill="#022c22" x="15" y="15" rx="3"/>
+                                    <text x="25" y="40" fill="#10b981" font-family="monospace" font-size="14" font-weight="bold">SCORE: 00 - 00 - 2</text>
+                                    
+                                    <!-- I2C Backpack Interface -->
+                                    <rect width="50" height="20" fill="#1e293b" x="105" y="85" stroke="#475569" stroke-width="1"/>
+                                    <circle cx="115" cy="95" r="3" fill="#ef4444"/><text x="120" y="103" fill="#94a3b8" font-family="monospace" font-size="8">VCC</text>
+                                    <circle cx="130" cy="95" r="3" fill="#64748b"/><text x="135" y="103" fill="#94a3b8" font-family="monospace" font-size="8">GND</text>
+                                    <circle cx="145" cy="95" r="3" fill="#38bdf8"/><text x="150" y="103" fill="#94a3b8" font-family="monospace" font-size="8">SDA</text>
+                                    <circle cx="160" cy="95" r="3" fill="#818cf8"/><text x="165" y="103" fill="#94a3b8" font-family="monospace" font-size="8">SCL</text>
+                                </g>
+
+                                <!-- Button Inputs (Left and Bottom) -->
+                                <g transform="translate(30, 100)">
+                                    <!-- Button 1 (Server Point) -->
+                                    <rect width="130" height="50" fill="#111827" stroke="#10b981" stroke-width="2" rx="10"/>
+                                    <circle cx="30" cy="25" r="14" fill="#059669"/>
+                                    <text x="75" y="29" fill="#f8fafc" font-size="10" font-weight="bold">POINT BUTTON</text>
+                                    <circle cx="130" cy="25" r="3" fill="#10b981"/>
+                                </g>
+
+                                <g transform="translate(30, 180)">
+                                    <!-- Button 2 (Fault) -->
+                                    <rect width="130" height="50" fill="#111827" stroke="#f59e0b" stroke-width="2" rx="10"/>
+                                    <circle cx="30" cy="25" r="14" fill="#d97706"/>
+                                    <text x="75" y="29" fill="#f8fafc" font-size="10" font-weight="bold">FAULT BUTTON</text>
+                                    <circle cx="130" cy="25" r="3" fill="#f59e0b"/>
+                                </g>
+
+                                <g transform="translate(30, 260)">
+                                    <!-- Button 3 (Undo) -->
+                                    <rect width="130" height="50" fill="#111827" stroke="#3b82f6" stroke-width="2" rx="10"/>
+                                    <circle cx="30" cy="25" r="14" fill="#2563eb"/>
+                                    <text x="75" y="29" fill="#f8fafc" font-size="10" font-weight="bold">UNDO BUTTON</text>
+                                    <circle cx="130" cy="25" r="3" fill="#3b82f6"/>
+                                </g>
+
+                                <!-- Piezo Buzzer -->
+                                <g transform="translate(560, 290)">
+                                    <circle cx="40" cy="40" r="35" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                                    <circle cx="40" cy="40" r="10" fill="#0f172a"/>
+                                    <text x="40" y="85" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">PIEZO BUZZER</text>
+                                    <line x1="40" y1="5" x2="40" y2="-10" stroke="#ef4444" stroke-width="2"/>
+                                    <line x1="30" y1="5" x2="30" y2="-20" stroke="#64748b" stroke-width="2"/>
+                                </g>
+
+                                <!-- Wire Paths -->
+                                <path d="M 160 125 L 200 125 L 200 240 L 240 240" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="2,2"/>
+                                <path d="M 160 205 L 190 205 L 190 270 L 240 270" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="2,2"/>
+                                <path d="M 160 285 L 180 285 L 180 300 L 240 300" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="2,2"/>
+                                
+                                <path d="M 420 300 L 450 300 L 450 330 L 560 330" fill="none" stroke="#ec4899" stroke-width="2"/> <!-- Buzzer Signal Pin -->
+                                
+                                <!-- I2C connections -->
+                                <path d="M 420 330 L 625 330 L 625 135" fill="none" stroke="#38bdf8" stroke-width="2"/> <!-- SDA -->
+                                <path d="M 420 360 L 640 360 L 640 135" fill="none" stroke="#818cf8" stroke-width="2"/> <!-- SCL -->
+                                <path d="M 420 270 L 610 270 L 610 135" fill="none" stroke="#ef4444" stroke-width="2"/> <!-- 5V Power line -->
+                                <path d="M 420 240 L 595 240 L 595 135" fill="none" stroke="#64748b" stroke-width="2"/> <!-- Ground line -->
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hardware Shopping List & Pins Info -->
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex-1">
+                        <h3 class="text-sm font-semibold text-slate-200 mb-4 uppercase tracking-wider">Required Parts List</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between border-b border-slate-800/60 pb-2">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-300">Arduino Nano v3.0</h4>
+                                    <p class="text-[10px] text-slate-500">Microcontroller brain of the scoreboard</p>
+                                </div>
+                                <span class="text-xs font-semibold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">1x</span>
+                            </div>
+
+                            <div class="flex items-start justify-between border-b border-slate-800/60 pb-2">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-300">16x2 LCD with I2C Backpack</h4>
+                                    <p class="text-[10px] text-slate-500">Liquid crystal display using only 4 wires</p>
+                                </div>
+                                <span class="text-xs font-semibold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">1x</span>
+                            </div>
+
+                            <div class="flex items-start justify-between border-b border-slate-800/60 pb-2">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-300">Arcade-style Momentary Buttons</h4>
+                                    <p class="text-[10px] text-slate-500">Big, punchy buttons (Point, Fault, Undo)</p>
+                                </div>
+                                <span class="text-xs font-semibold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">3x</span>
+                            </div>
+
+                            <div class="flex items-start justify-between border-b border-slate-800/60 pb-2">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-300">5V Piezo Buzzer</h4>
+                                    <p class="text-[10px] text-slate-500">Provides audio signals on state change</p>
+                                </div>
+                                <span class="text-xs font-semibold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">1x</span>
+                            </div>
+
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-300">Breadboard & Jumper Cables</h4>
+                                    <p class="text-[10px] text-slate-500">For mock-up and layout prototyping</p>
+                                </div>
+                                <span class="text-xs font-semibold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">1 Set</span>
+                            </div>
+                        </div>
+
+                        <!-- Pin Configuration Reference Table -->
+                        <div class="mt-6">
+                            <h3 class="text-xs font-semibold text-slate-200 mb-3 uppercase tracking-wider">Wiring Mapping Table</h3>
+                            <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 text-xs text-slate-400">
+                                <div class="grid grid-cols-3 font-semibold text-slate-300 pb-1.5 border-b border-slate-800">
+                                    <span>Arduino Pin</span>
+                                    <span>Device Connected</span>
+                                    <span>Wiring Method</span>
+                                </div>
+                                <div class="space-y-1.5 pt-1.5">
+                                    <div class="grid grid-cols-3">
+                                        <span class="font-mono text-emerald-400">D2</span>
+                                        <span>Point Button</span>
+                                        <span>GND (Internal Pull-Up)</span>
+                                    </div>
+                                    <div class="grid grid-cols-3">
+                                        <span class="font-mono text-amber-500">D3</span>
+                                        <span>Fault Button</span>
+                                        <span>GND (Internal Pull-Up)</span>
+                                    </div>
+                                    <div class="grid grid-cols-3">
+                                        <span class="font-mono text-sky-400">D4</span>
+                                        <span>Undo Button</span>
+                                        <span>GND (Internal Pull-Up)</span>
+                                    </div>
+                                    <div class="grid grid-cols-3">
+                                        <span class="font-mono text-pink-400">D5</span>
+                                        <span>Buzzer (+)</span>
+                                        <span>Buzzer (-) to GND</span>
+                                    </div>
+                                    <div class="grid grid-cols-3">
+                                        <span class="font-mono text-indigo-400">A4</span>
+                                        <span>LCD SDA Pin</span>
+                                        <span>I2C Serial Data Bus</span>
+                                    </div>
+                                    <div class="grid grid-cols-3">
+                                        <span class="font-mono text-violet-400">A5</span>
+                                        <span>LCD SCL Pin</span>
+                                        <span>I2C Serial Clock Bus</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fully Functional Arduino Firmware Code Block -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                            Scoreboard Controller Code (Arduino Sketch)
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Copy and paste this production-ready code into your Arduino IDE to program your hardware.</p>
+                    </div>
+                    <button onclick="copyArduinoCode()" id="copy-btn" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-5 4h5m-5 4h5M5 5h3"/></svg>
+                        Copy Code
+                    </button>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-xs text-emerald-400 overflow-x-auto max-h-[420px] leading-relaxed">
+                    <pre id="arduino-code-text"><code>/*
+ * Pickleball Electronic Scoreboard
+ * Tracks standard Doubles (Serving Team, Receiving Team, Server Number)
+ * Uses 16x2 I2C LCD, Piezo Buzzer, and 3 Momentary Push Buttons.
+ */
+
+#include &lt;Wire.h&gt;
+#include &lt;LiquidCrystal_I2C.h&gt;
+
+// Pin Definitions
+#define PIN_BTN_POINT 2  // Server scored point
+#define PIN_BTN_FAULT 3  // Server fault / loss of rally
+#define PIN_BTN_UNDO  4  // Undo last action
+#define PIN_BUZZER    5  // Piezo Buzzer
+
+// State Variables
+int scoreServing = 0;
+int scoreReceiving = 0;
+int serverNum = 2; // Starts at 2 on first possession of game (Standard Rule)
+bool servingTeamIsA = true; // True = Team A, False = Team B
+
+// History logs for Undo function
+struct GameState {
+  int scoreServing;
+  int scoreReceiving;
+  int serverNum;
+  bool servingTeamIsA;
+};
+#define MAX_HISTORY 10
+GameState history[MAX_HISTORY];
+int historyIndex = 0;
+
+// LCD configuration (Default address 0x27 or 0x3F)
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  Serial.begin(9600);
+  
+  // Setup button pins with internal pull-up resistors
+  pinMode(PIN_BTN_POINT, INPUT_PULLUP);
+  pinMode(PIN_BTN_FAULT, INPUT_PULLUP);
+  pinMode(PIN_BTN_UNDO, INPUT_PULLUP);
+  pinMode(PIN_BUZZER, OUTPUT);
+
+  // Initialize LCD
+  lcd.init();
+  lcd.backlight();
+  
+  // Start Screen sequence
+  showWelcomeMessage();
+  saveState();
+  updateDisplay();
+}
+
+void loop() {
+  // Read inputs and debounce automatically
+  if (digitalRead(PIN_BTN_POINT) == LOW) {
+    delay(200); // Simple debounce
+    handlePoint();
+    while(digitalRead(PIN_BTN_POINT) == LOW); // Wait for release
+  }
+
+  if (digitalRead(PIN_BTN_FAULT) == LOW) {
+    delay(200); 
+    handleFault();
+    while(digitalRead(PIN_BTN_FAULT) == LOW);
+  }
+
+  if (digitalRead(PIN_BTN_UNDO) == LOW) {
+    delay(200);
+    handleUndo();
+    while(digitalRead(PIN_BTN_UNDO) == LOW);
+  }
+}
+
+void showWelcomeMessage() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("PICKLEBALL CO.");
+  lcd.setCursor(0, 1);
+  lcd.print("Score: 0 - 0 - 2");
+  playTone(400, 150);
+  delay(100);
+  playTone(600, 150);
+}
+
+void handlePoint() {
+  saveState();
+  scoreServing++;
+  
+  playTone(800, 100);
+  
+  if (scoreServing >= 11 && (scoreServing - scoreReceiving) >= 2) {
+    showWinnerScreen();
+  } else {
+    updateDisplay();
+  }
+}
+
+void handleFault() {
+  saveState();
+  playTone(300, 200);
+
+  if (serverNum == 1) {
+    // Switch to second server of serving team
+    serverNum = 2;
+  } else {
+    // Side Out! Server was 2. Ball transitions to opposing team
+    int temp = scoreServing;
+    scoreServing = scoreReceiving;
+    scoreReceiving = temp;
+    serverNum = 1;
+    servingTeamIsA = !servingTeamIsA;
+  }
+  updateDisplay();
+}
+
+void handleUndo() {
+  if (historyIndex > 0) {
+    historyIndex--;
+    scoreServing = history[historyIndex].scoreServing;
+    scoreReceiving = history[historyIndex].scoreReceiving;
+    serverNum = history[historyIndex].serverNum;
+    servingTeamIsA = history[historyIndex].servingTeamIsA;
+    playTone(500, 100);
+    updateDisplay();
+  }
+}
+
+void saveState() {
+  if (historyIndex < MAX_HISTORY) {
+    history[historyIndex] = {scoreServing, scoreReceiving, serverNum, servingTeamIsA};
+    historyIndex++;
+  } else {
+    // Shift history left
+    for (int i = 1; i < MAX_HISTORY; i++) {
+      history[i-1] = history[i];
+    }
+    history[MAX_HISTORY-1] = {scoreServing, scoreReceiving, serverNum, servingTeamIsA};
+  }
+}
+
+void updateDisplay() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  
+  // Format score string: e.g., "S:05 R:02 SRV:2"
+  char scoreStr[17];
+  sprintf(scoreStr, " %02d - %02d - %d ", scoreServing, scoreReceiving, serverNum);
+  lcd.print("PICKLEBALL SCORE");
+  
+  lcd.setCursor(0, 1);
+  lcd.print(scoreStr);
+}
+
+void showWinnerScreen() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  if (servingTeamIsA) {
+    lcd.print("TEAM A WINS!");
+  } else {
+    lcd.print("TEAM B WINS!");
+  }
+  lcd.setCursor(0, 1);
+  lcd.print("Final: ");
+  lcd.print(scoreServing);
+  lcd.print("-");
+  lcd.print(scoreReceiving);
+  
+  // Winner Fanfare
+  for (int i = 0; i < 3; i++) {
+    playTone(600, 100);
+    delay(50);
+    playTone(800, 100);
+    delay(50);
+  }
+}
+
+void playTone(int frequency, int duration) {
+  tone(PIN_BUZZER, frequency, duration);
+}
+</code></pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Winner Modal Overlay -->
+    <div id="modal-winner" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur flex items-center justify-center p-4 z-[100]">
+        <div class="bg-slate-900 border-2 border-emerald-500 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl relative">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <h3 class="text-2xl font-black text-slate-100 mb-1" id="winner-title">TEAM A WINS!</h3>
+            <p class="text-xs text-slate-400 mb-6">Congratulations to the victors!</p>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-6">
+                <span class="text-xs text-slate-500 uppercase font-bold tracking-widest">Final Score</span>
+                <div class="text-4xl font-bold tracking-tight text-emerald-400 mt-1 digital-font" id="winner-final-score">11 - 9</div>
+            </div>
+            <button onclick="dismissWinnerModal()" class="w-full bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-bold py-3 rounded-xl shadow-lg transition-colors">
+                Play Again
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification system toast -->
+    <div id="toast-notif" class="fixed bottom-6 right-6 bg-slate-900 border border-slate-800 text-slate-100 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <span id="toast-text">Score Updated!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 py-6 px-4 bg-slate-950 text-slate-500 text-xs mt-auto">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <span>© 2026 DIY Pickleball Companion. Ready for DIY circuit assembly.</span>
+            <div class="flex gap-4">
+                <span class="text-slate-400">Rules status: 2026 IFP Standard Compliance</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Core scoring state variables
+        let scoreServing = 0;
+        let scoreReceiving = 0;
+        let serverNum = 2; // Defaults to 2 on first possession of game
+        let servingTeamIsA = true; // Game begins with Team A serving
+
+        // Configuration defaults
+        let playTo = 11;
+        let gameMode = 'doubles'; // 'doubles' or 'singles'
+
+        // Players position mapping variables
+        // Team A (left) and Team B (right) court slots:
+        let playerA1 = "Player A1"; // Even (Starting Right side)
+        let playerA2 = "Player A2"; // Odd (Starting Left side)
+        let playerB1 = "Player B1"; // Even (Starting Left side from B's perspective)
+        let playerB2 = "Player B2"; // Odd (Starting Right side from B's perspective)
+
+        // Track who is standing in which visual court box right now
+        // A1 starts on Even (Bottom Right of Team A's court). A2 starts on Odd (Top Left of Team A's court)
+        let currentPosA1 = "A1"; // Visually in bottom left (even court)
+        let currentPosA2 = "A2"; // Visually in top left (odd court)
+        let currentPosB1 = "B1"; // Visually in top right (even court)
+        let currentPosB2 = "B2"; // Visually in bottom right (odd court)
+
+        // Match log for undo sequence
+        let historyStack = [];
+        let startTime = Date.now();
+        let timerInterval;
+
+        // Document Initialization
+        window.onload = function() {
+            startTimer();
+            updateUI();
+        };
+
+        // Navigation Controllers
+        function switchTab(tab) {
+            const scoreboardBtn = document.getElementById('tab-scoreboard-btn');
+            const circuitBtn = document.getElementById('tab-circuit-btn');
+            const scoreboardTab = document.getElementById('tab-scoreboard');
+            const circuitTab = document.getElementById('tab-circuit');
+
+            if (tab === 'scoreboard') {
+                scoreboardBtn.classList.add('bg-emerald-500', 'text-slate-950', 'shadow-md');
+                scoreboardBtn.classList.remove('text-slate-400', 'hover:text-slate-100');
+                circuitBtn.classList.remove('bg-emerald-500', 'text-slate-950', 'shadow-md');
+                circuitBtn.classList.add('text-slate-400', 'hover:text-slate-100');
+
+                scoreboardTab.classList.remove('hidden');
+                circuitTab.classList.add('hidden');
+            } else {
+                circuitBtn.classList.add('bg-emerald-500', 'text-slate-950', 'shadow-md');
+                circuitBtn.classList.remove('text-slate-400', 'hover:text-slate-100');
+                scoreboardBtn.classList.remove('bg-emerald-500', 'text-slate-950', 'shadow-md');
+                scoreboardBtn.classList.add('text-slate-400', 'hover:text-slate-100');
+
+                circuitTab.classList.remove('hidden');
+                scoreboardTab.classList.add('hidden');
+            }
+        }
+
+        // State Capture for Unbiased Undo
+        function captureState() {
+            return {
+                scoreServing,
+                scoreReceiving,
+                serverNum,
+                servingTeamIsA,
+                currentPosA1,
+                currentPosA2,
+                currentPosB1,
+                currentPosB2
+            };
+        }
+
+        function restoreState(state) {
+            scoreServing = state.scoreServing;
+            scoreReceiving = state.scoreReceiving;
+            serverNum = state.serverNum;
+            servingTeamIsA = state.servingTeamIsA;
+            currentPosA1 = state.currentPosA1;
+            currentPosA2 = state.currentPosA2;
+            currentPosB1 = state.currentPosB1;
+            currentPosB2 = state.currentPosB2;
+            updateUI();
+        }
+
+        // Interactive Scoring Logic
+        function registerPoint() {
+            historyStack.push(captureState());
+            scoreServing++;
+            
+            // Post point rule: Server switches serving court side
+            if (servingTeamIsA) {
+                // Switch positions of Team A players
+                let temp = currentPosA1;
+                currentPosA1 = currentPosA2;
+                currentPosA2 = temp;
+            } else {
+                // Switch positions of Team B players
+                let temp = currentPosB1;
+                currentPosB1 = currentPosB2;
+                currentPosB2 = temp;
+            }
+
+            speakScore();
+            checkWinCondition();
+            updateUI();
+            showToast("Point added to serving team!");
+        }
+
+        function registerFault() {
+            historyStack.push(captureState());
+
+            if (gameMode === 'singles') {
+                // Singles mode immediately side-outs to the other player
+                let temp = scoreServing;
+                scoreServing = scoreReceiving;
+                scoreReceiving = temp;
+                servingTeamIsA = !servingTeamIsA;
+                showToast("Fault! Side Out!");
+            } else {
+                // Doubles Mode logic
+                if (serverNum === 1) {
+                    serverNum = 2;
+                    showToast("Fault! Second Server.");
+                } else {
+                    // Side Out! Server was 2. Score swaps.
+                    let temp = scoreServing;
+                    scoreServing = scoreReceiving;
+                    scoreReceiving = temp;
+                    serverNum = 1;
+                    servingTeamIsA = !servingTeamIsA;
+                    showToast("Fault! Side Out!");
+                }
+            }
+
+            speakScore();
+            updateUI();
+        }
+
+        function undo() {
+            if (historyStack.length > 0) {
+                const previousState = historyStack.pop();
+                restoreState(previousState);
+                showToast("Last action undone");
+            } else {
+                showToast("No actions left to undo!");
+            }
+        }
+
+        function checkWinCondition() {
+            if (scoreServing >= playTo && (scoreServing - scoreReceiving) >= 2) {
+                showWinner();
+            }
+        }
+
+        function showWinner() {
+            const winnerName = servingTeamIsA ? "TEAM A" : "TEAM B";
+            document.getElementById('winner-title').innerText = `${winnerName} WINS!`;
+            document.getElementById('winner-final-score').innerText = `${scoreServing} - ${scoreReceiving}`;
+            document.getElementById('modal-winner').classList.remove('hidden');
+            
+            if (document.getElementById('setting-voice').value === 'on') {
+                const announce = new SpeechSynthesisUtterance(`Game Over! ${winnerName} Wins with a final score of ${scoreServing} to ${scoreReceiving}`);
+                window.speechSynthesis.speak(announce);
+            }
+        }
+
+        function dismissWinnerModal() {
+            document.getElementById('modal-winner').classList.add('hidden');
+            resetScoreboard();
+        }
+
+        function resetScoreboard() {
+            scoreServing = 0;
+            scoreReceiving = 0;
+            gameMode = document.getElementById('setting-mode').value;
+            
+            if (gameMode === 'singles') {
+                serverNum = 1; // Singles has no second server tracking
+                document.getElementById('display-server-num-container').classList.add('hidden');
+                document.getElementById('display-server-sep').classList.add('hidden');
+                document.getElementById('display-mode-label').innerText = "SINGLES MODE";
+                
+                // Hide second player input fields
+                document.getElementById('p-a2-container').classList.add('opacity-40', 'pointer-events-none');
+                document.getElementById('p-b2-container').classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                serverNum = 2; // Doubles starts on server 2 (starting rule exception)
+                document.getElementById('display-server-num-container').classList.remove('hidden');
+                document.getElementById('display-server-sep').classList.remove('hidden');
+                document.getElementById('display-mode-label').innerText = "DOUBLES MODE";
+
+                document.getElementById('p-a2-container').classList.remove('opacity-40', 'pointer-events-none');
+                document.getElementById('p-b2-container').classList.remove('opacity-40', 'pointer-events-none');
+            }
+            
+            servingTeamIsA = true;
+            historyStack = [];
+            
+            // Reset player visual coordinate mappings
+            currentPosA1 = "A1";
+            currentPosA2 = "A2";
+            currentPosB1 = "B1";
+            currentPosB2 = "B2";
+
+            startTime = Date.now();
+            updateUI();
+            showToast("Scoreboard Reset Successfully");
+        }
+
+        function updateSettings() {
+            playTo = parseInt(document.getElementById('setting-target').value);
+            showToast(`Winning target score updated to ${playTo}`);
+        }
+
+        // Live Names Modification
+        function updatePlayerNames() {
+            playerA1 = document.getElementById('p-a1-name').value || "Player A1";
+            playerA2 = document.getElementById('p-a2-name').value || "Player A2";
+            playerB1 = document.getElementById('p-b1-name').value || "Player B1";
+            playerB2 = document.getElementById('p-b2-name').value || "Player B2";
+            updateUI();
+        }
+
+        // Sync visual DOM mappings
+        function updateUI() {
+            // Update Core Score Displays
+            document.getElementById('score-serving').innerText = scoreServing.toString().padStart(2, '0');
+            document.getElementById('score-receiving').innerText = scoreReceiving.toString().padStart(2, '0');
+            document.getElementById('score-server-num').innerText = serverNum;
+
+            // Teams display indicators
+            document.getElementById('score-serving-team').innerText = servingTeamIsA ? "Team A" : "Team B";
+            document.getElementById('score-receiving-team').innerText = servingTeamIsA ? "Team B" : "Team A";
+
+            // Render Current Player Names into corresponding Visual Box Positions
+            const nameMap = {
+                "A1": playerA1,
+                "A2": playerA2,
+                "B1": playerB1,
+                "B2": playerB2
+            };
+
+            document.getElementById('court-p-a1-name').innerText = nameMap[currentPosA1];
+            document.getElementById('court-p-a2-name').innerText = nameMap[currentPosA2];
+            document.getElementById('court-p-b1-name').innerText = nameMap[currentPosB1];
+            document.getElementById('court-p-b2-name').innerText = nameMap[currentPosB2];
+
+            // Reset highlighted classes on courts
+            const courts = ['court-a1', 'court-a2', 'court-b1', 'court-b2'];
+            courts.forEach(c => {
+                const element = document.getElementById(c);
+                element.className = element.className.replace(/bg-\w+-\d+\/\d+/g, '').trim();
+                // Add default border & look
+                element.classList.add('bg-slate-950/20');
+            });
+
+            // Hide all Server Star Badges
+            document.getElementById('badge-a1').classList.add('hidden');
+            document.getElementById('badge-a2').classList.add('hidden');
+            document.getElementById('badge-b1').classList.add('hidden');
+            document.getElementById('badge-b2').classList.add('hidden');
+
+            // Find current active server visually based on score rules
+            let activeServerName = "";
+            let servingFromEven = (scoreServing % 2 === 0);
+
+            if (servingTeamIsA) {
+                if (servingFromEven) {
+                    // Right/Even Court serves (court-a1)
+                    document.getElementById('court-a1').classList.add('bg-emerald-500/20');
+                    document.getElementById('badge-a1').classList.remove('hidden');
+                    activeServerName = nameMap[currentPosA1];
+                    
+                    document.getElementById('legend-serve-side').innerText = "Team A - Right (Even) Court";
+                    document.getElementById('legend-rec-side').innerText = "Team B - Right (Even) Court";
+                    document.getElementById('court-b1').classList.add('bg-amber-500/10');
+                } else {
+                    // Left/Odd Court serves (court-a2)
+                    document.getElementById('court-a2').classList.add('bg-emerald-500/20');
+                    document.getElementById('badge-a2').classList.remove('hidden');
+                    activeServerName = nameMap[currentPosA2];
+
+                    document.getElementById('legend-serve-side').innerText = "Team A - Left (Odd) Court";
+                    document.getElementById('legend-rec-side').innerText = "Team B - Left (Odd) Court";
+                    document.getElementById('court-b2').classList.add('bg-amber-500/10');
+                }
+            } else {
+                if (servingFromEven) {
+                    // B's even court is court-b1 (Top right visually)
+                    document.getElementById('court-b1').classList.add('bg-sky-500/20');
+                    document.getElementById('badge-b1').classList.remove('hidden');
+                    activeServerName = nameMap[currentPosB1];
+
+                    document.getElementById('legend-serve-side').innerText = "Team B - Right (Even) Court";
+                    document.getElementById('legend-rec-side').innerText = "Team A - Right (Even) Court";
+                    document.getElementById('court-a1').classList.add('bg-amber-500/10');
+                } else {
+                    // B's odd court is court-b2 (Bottom right visually)
+                    document.getElementById('court-b2').classList.add('bg-sky-500/20');
+                    document.getElementById('badge-b2').classList.remove('hidden');
+                    activeServerName = nameMap[currentPosB2];
+
+                    document.getElementById('legend-serve-side').innerText = "Team B - Left (Odd) Court";
+                    document.getElementById('legend-rec-side').innerText = "Team A - Left (Odd) Court";
+                    document.getElementById('court-a2').classList.add('bg-amber-500/10');
+                }
+            }
+
+            document.getElementById('display-server-name').innerText = activeServerName;
+
+            // Update bottom score display text string
+            let scoreStr = `${scoreServing} - ${scoreReceiving}`;
+            if (gameMode === 'doubles') {
+                scoreStr += ` - ${serverNum}`;
+            }
+            document.getElementById('score-call-string').innerText = scoreStr;
+        }
+
+        // Voice TTS scoring announcements
+        function speakCurrentScore() {
+            let scoreStr = `${scoreServing}, ${scoreReceiving}`;
+            if (gameMode === 'doubles') {
+                scoreStr += `, ${serverNum}`;
+            }
+            const utterance = new SpeechSynthesisUtterance(scoreStr);
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakScore() {
+            if (document.getElementById('setting-voice').value === 'on') {
+                speakCurrentScore();
+            }
+        }
+
+        // Alert message toaster
+        function showToast(message) {
+            const toast = document.getElementById('toast-notif');
+            document.getElementById('toast-text').innerText = message;
+            toast.classList.remove('opacity-0', 'translate-y-20');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-20');
+            }, 2500);
+        }
+
+        // Copy Code utility helper
+        function copyArduinoCode() {
+            const codeText = document.getElementById('arduino-code-text').innerText;
+            // Native clipboard API bypass for frame constraints if copy permission is needed
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = codeText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempTextarea);
+            
+            const btn = document.getElementById('copy-btn');
+            btn.innerText = "✓ Copied!";
+            btn.classList.add('bg-emerald-950', 'text-emerald-400');
+            setTimeout(() => {
+                btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-5 4h5m-5 4h5M5 5h3"/></svg> Copy Code`;
+                btn.classList.remove('bg-emerald-950', 'text-emerald-400');
+            }, 3000);
+            showToast("Arduino Code Copied!");
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const diff = Date.now() - startTime;
+                const minutes = Math.floor(diff / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                document.getElementById('match-duration-display').innerText = `Game duration: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function triggerResetConfirm() {
+            if (confirm("Are you sure you want to reset the current match scores and timers?")) {
+                resetScoreboard();
+            }
+        }
+
+        function triggerQuickSetup() {
+            const p1 = prompt("Enter Team A - Player 1 (Even) Name:", playerA1);
+            if (p1 !== null) {
+                document.getElementById('p-a1-name').value = p1;
+            }
+            if (gameMode === 'doubles') {
+                const p2 = prompt("Enter Team A - Player 2 (Odd) Name:", playerA2);
+                if (p2 !== null) {
+                    document.getElementById('p-a2-name').value = p2;
+                }
+            }
+            const p3 = prompt("Enter Team B - Player 1 (Even) Name:", playerB1);
+            if (p3 !== null) {
+                document.getElementById('p-b1-name').value = p3;
+            }
+            if (gameMode === 'doubles') {
+                const p4 = prompt("Enter Team B - Player 2 (Odd) Name:", playerB2);
+                if (p4 !== null) {
+                    document.getElementById('p-b2-name').value = p4;
+                }
+            }
+            updatePlayerNames();
+        }
+    </script>
+</body>
+</html>
